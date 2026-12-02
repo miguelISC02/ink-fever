@@ -97,24 +97,17 @@ function elegirCategoria(categoria) {
   document.getElementById("disenos").scrollIntoView();
 }
 
-function pintarFiltroCategoria() {
-  if (!estado.categoria) {
-    dom.filtroCategoria.replaceChildren();
-    return;
-  }
+// Lista desplegable de categorías junto al buscador
+function llenarSelectCategorias() {
   dom.filtroCategoria.replaceChildren(
-    el(
-      "button",
-      {
-        type: "button",
-        class: "filtro-activo",
-        "aria-label": `Quitar filtro: ${estado.categoria.nombre}`,
-        onclick: () => elegirCategoria(estado.categoria),
-      },
-      estado.categoria.nombre,
-      el("span", { "aria-hidden": "true" }, "×"),
-    ),
+    el("option", { value: "" }, "Todas las categorías"),
+    ...estado.categorias.map((c) => el("option", { value: c.slug }, c.nombre)),
   );
+  dom.filtroCategoria.hidden = estado.categorias.length === 0;
+}
+
+function pintarFiltroCategoria() {
+  dom.filtroCategoria.value = estado.categoria?.slug || "";
 }
 
 // ---------------------------------------------------------------------
@@ -263,6 +256,37 @@ async function cargar(reiniciar) {
 // ---------------------------------------------------------------------
 const modal = bootstrap.Modal.getOrCreateInstance(dom.modal);
 
+// Al abrir el detalle se agrega una entrada al historial. Así, el botón "atrás"
+// del teléfono cierra el modal en lugar de salir de la página.
+let modalEnHistorial = false;
+let accionAlCerrar = null;
+
+function ejecutarAccionPendiente() {
+  const accion = accionAlCerrar;
+  accionAlCerrar = null;
+  if (accion) accion();
+}
+
+dom.modal.addEventListener("hidden.bs.modal", () => {
+  if (modalEnHistorial) {
+    // Se cerró con la X, el fondo o Esc: quitamos la entrada que agregamos
+    modalEnHistorial = false;
+    history.back(); // la acción pendiente corre en "popstate"
+  } else {
+    ejecutarAccionPendiente();
+  }
+});
+
+window.addEventListener("popstate", () => {
+  if (modalEnHistorial) {
+    // Se presionó "atrás" con el modal abierto
+    modalEnHistorial = false;
+    modal.hide();
+  } else {
+    ejecutarAccionPendiente();
+  }
+});
+
 function mostrarImagen(prenda, indice) {
   const imagen = prenda.imagenes[indice];
   const principal = $("#detalle-imagen");
@@ -306,15 +330,23 @@ function abrirDetalle(prenda) {
   $("#detalle-miniaturas").replaceChildren(...miniaturas);
 
   if (prenda.imagenes.length) mostrarImagen(prenda, 0);
+  dom.modal.querySelector(".detalle").scrollTop = 0;
+  if (!modalEnHistorial) {
+    history.pushState({ modalPrenda: true }, "", location.href);
+    modalEnHistorial = true;
+  }
   modal.show();
 }
 
 function buscarEtiqueta(etiqueta) {
+  // La búsqueda corre cuando el modal ya cerró y el historial regresó a su lugar
+  accionAlCerrar = () => {
+    dom.buscar.value = etiqueta;
+    estado.texto = etiqueta;
+    cargar(true);
+    document.getElementById("disenos").scrollIntoView();
+  };
   modal.hide();
-  dom.buscar.value = etiqueta;
-  estado.texto = etiqueta;
-  cargar(true);
-  document.getElementById("disenos").scrollIntoView();
 }
 
 // ---------------------------------------------------------------------
@@ -361,6 +393,13 @@ function conectarFiltros() {
     });
   });
 
+  dom.filtroCategoria.addEventListener("change", () => {
+    const slug = dom.filtroCategoria.value;
+    estado.categoria = estado.categorias.find((c) => c.slug === slug) || null;
+    marcarCategoriaEnCinta();
+    cargar(true);
+  });
+
   dom.cargarMas.addEventListener("click", () => cargar(false));
 }
 
@@ -377,6 +416,7 @@ async function iniciar() {
     console.error(error);
   }
   pintarCinta();
+  llenarSelectCategorias();
   leerDeUrl();
   pintarFiltroCategoria();
   marcarCategoriaEnCinta();

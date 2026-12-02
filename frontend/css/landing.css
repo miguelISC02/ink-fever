@@ -225,7 +225,20 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--alto-barra) + 5re
   font-weight: 700;
 }
 
-.filtros-categoria:empty { display: none; }
+.filtros-categoria {
+  flex: 0 1 14rem;
+  width: auto;
+  border: 2px solid var(--tinta);
+  padding-block: 0.6rem;
+  font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+  .filtros-busqueda { flex-basis: 100%; }
+  .filtros-tipo { flex: 1 1 auto; }
+  .filtros-tipo .btn { flex: 1; padding-inline: 0.5rem; }
+  .filtros-categoria { flex: 1 1 100%; }
+}
 
 .filtro-activo {
   display: inline-flex;
@@ -434,4 +447,67 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--alto-barra) + 5re
 
 .pie a { color: var(--tinta); }
 
+/* ---------- Aviso de Personalizados (lleva a personalizados.html) ---------- */
+.perso-aviso {
+  padding: clamp(3.5rem, 8vw, 6rem) 0;
+  background: var(--papel);
+}
 
+.perso-aviso-interior {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.perso-aviso img {
+  justify-self: center;
+  width: min(100%, 22rem);
+  height: auto;
+  filter: drop-shadow(0 1rem 1.25rem rgba(0, 0, 0, 0.18));
+  transform: rotate(-5deg);
+}
+
+.perso-aviso h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  font-weight: 900;
+  font-stretch: 62.5%;
+  line-height: 0.92;
+}
+
+.perso-aviso p { max-width: 34ch; margin: 0 0 1.5rem; font-size: 1.125rem; }
+
+@media (max-width: 767.98px) {
+  .perso-aviso-interior { grid-template-columns: 1fr; }
+  .perso-aviso img { width: 60%; }
+}
+
+
+/* ---------- Detalle en celular ----------
+   En pantallas chicas el modal ocupa toda la pantalla: el contenido hace scroll
+   y los botones de pedir quedan fijos abajo, siempre visibles. */
+@media (max-width: 991.98px) {
+  .detalle-imagen { max-height: 52svh; }
+}
+
+@media (max-width: 575.98px) {
+  .detalle {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .detalle-info { padding: 1.25rem 1.25rem 0; gap: 0.75rem; }
+  .detalle-titulo { font-size: 2.25rem; }
+
+  .detalle-acciones {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0.5rem -1.25rem 0;
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--algodon);
+    border-top: 1px solid var(--malla);
+    box-shadow: 0 -0.5rem 1rem rgba(0, 0, 0, 0.06);
+  }
+}
