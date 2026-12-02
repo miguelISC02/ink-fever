@@ -44,9 +44,39 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--alto-barra) + 5re
 
 .barra-nav a:hover { color: var(--tinta); }
 
+/* Celular: el menú pasa a una segunda fila, siempre visible */
 @media (max-width: 575.98px) {
-  .barra-nav { display: none; }
+  :root { --alto-barra: 5.75rem; }
+
+  .barra-interior {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    min-height: 0;
+    padding-top: 0.5rem;
+  }
+
   .barra-marca { margin-right: auto; }
+
+  .barra-nav {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    border-top: 1px solid var(--malla);
+  }
+
+  .barra-nav a {
+    flex: 1;
+    padding: 0.6rem 0;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  .barra-nav a[aria-current="page"] {
+    color: var(--tinta);
+    box-shadow: inset 0 -3px 0 var(--fiebre);
+  }
 }
 
 /* ---------- Hero: impresión con el registro movido ---------- */
